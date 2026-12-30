@@ -8,6 +8,7 @@ import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { assets } from '../../src/constants/assets';
 import { colors, radius, shadows, spacing } from '../../src/constants/theme';
 import { useOnboarding } from '../../src/hooks/useOnboarding';
+import { createChildProfile } from '../../src/repositories/childProfileRepository';
 import { saveOnboardingProfile } from '../../src/services/onboardingRepository';
 import { validateOnboardingSubmission } from '../../src/utils/onboardingValidation';
 
@@ -51,6 +52,11 @@ export default function ReviewAndConfirmationScreen() {
         interests,
         assessmentResult,
         completed: true,
+      });
+
+      await createChildProfile({
+        age,
+        interests,
       });
 
       router.replace('/(tabs)/home');
