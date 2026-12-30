@@ -13,7 +13,15 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="lessons" />
+        <Stack.Screen name="worlds/[worldId]" />
+        <Stack.Screen name="parent" />
+      </Stack>
     </>
   );
 }
