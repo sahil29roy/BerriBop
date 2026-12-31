@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { AdaptiveInsightsCard } from '../../src/components/dashboard/AdaptiveInsightsCard';
 import { CategoryShortcuts } from '../../src/components/dashboard/CategoryShortcuts';
 import { ContinueLearningCard } from '../../src/components/dashboard/ContinueLearningCard';
 import { DailyGoalCard } from '../../src/components/dashboard/DailyGoalCard';
@@ -82,6 +83,10 @@ export default function HomeScreen() {
         item={data.continueLearning}
         onContinueLesson={(lessonId) => router.push(`/lessons/${lessonId}`)}
         onExploreWorlds={() => router.push('/(tabs)/adventure')}
+      />
+      <AdaptiveInsightsCard
+        summary={data.adaptiveSummary}
+        onSelectCategory={(worldId) => router.push(`/worlds/${worldId}`)}
       />
       <CategoryShortcuts
         onSelectWorld={(worldId) => router.push(`/worlds/${worldId}`)}

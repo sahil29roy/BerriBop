@@ -1,5 +1,6 @@
+import { useCallback, useMemo, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { WorldSectionCard } from '../../src/components/adventure/WorldSectionCard';
 import { AppText } from '../../src/components/ui/AppText';
 import { Card } from '../../src/components/ui/Card';
@@ -7,22 +8,91 @@ import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { assets } from '../../src/constants/assets';
 import { LEARNING_WORLDS } from '../../src/constants/worlds';
 import { colors, radius, spacing } from '../../src/constants/theme';
+import {
+  getModuleProgressList,
+  getVocabularyMasteryList,
+} from '../../src/repositories/learningProgressRepository';
+import { LearningWorld, LevelStatus } from '../../src/types/adventure';
+import { ModuleProgressType } from '../../src/types/modules';
 
-function findFirstAvailableLevelId(): string | null {
-  for (const world of LEARNING_WORLDS) {
-    const available = world.levels.find(
-      (level) => level.status === 'available'
-    );
-    if (available) {
-      return available.id;
-    }
-  }
-  return null;
-}
+const PROGRESS_MODULES: readonly ModuleProgressType[] = [
+  'grammar',
+  'reading',
+  'writing',
+  'listening',
+  'speaking',
+];
 
 export default function AdventureScreen() {
   const router = useRouter();
-  const currentLevelId = findFirstAvailableLevelId();
+  const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
+
+  useFocusEffect(
+    useCallback(() => {
+      Promise.all([
+        getVocabularyMasteryList(),
+        ...PROGRESS_MODULES.map((type) => getModuleProgressList(type)),
+      ])
+        .then(([vocabList, ...moduleLists]) => {
+          const next = new Set<string>();
+          for (const list of moduleLists) {
+            for (const item of list) {
+              if (item.completed) {
+                next.add(item.itemId);
+              }
+            }
+          }
+          if (vocabList.some((v) => v.attempts > 0)) {
+            next.add('vocabulary-level-1');
+          }
+          setCompletedIds(next);
+        })
+        .catch((err: unknown) => {
+          console.error('Failed to load adventure progress:', err);
+        });
+    }, [])
+  );
+
+  const worldsWithProgress = useMemo<LearningWorld[]>(() => {
+    return LEARNING_WORLDS.map((world) => {
+      let previousCompleted = true;
+      const updatedLevels = world.levels.map((level) => {
+        const isDone = completedIds.has(level.id);
+        let status: LevelStatus = 'locked';
+        if (isDone) {
+          status = 'completed';
+          previousCompleted = true;
+        } else if (previousCompleted) {
+          status = 'available';
+          previousCompleted = false;
+        } else {
+          status = 'locked';
+          previousCompleted = false;
+        }
+        return {
+          ...level,
+          status,
+        };
+      });
+
+      return {
+        ...world,
+        levels: updatedLevels,
+      };
+    });
+  }, [completedIds]);
+
+  const currentLevelId = useMemo(() => {
+    for (const world of worldsWithProgress) {
+      const available = world.levels.find(
+        (level) => level.status === 'available'
+      );
+      if (available) {
+        return available.id;
+      }
+    }
+    return null;
+  }, [worldsWithProgress]);
 
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.container}>
@@ -46,7 +116,7 @@ export default function AdventureScreen() {
       </Card>
 
       <View style={styles.worldsList}>
-        {LEARNING_WORLDS.map((world) => (
+        {worldsWithProgress.map((world) => (
           <WorldSectionCard
             key={world.id}
             world={world}

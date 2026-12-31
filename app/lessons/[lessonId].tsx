@@ -11,11 +11,13 @@ import {
   recordModuleProgress,
   recordVocabularyPracticeAttempt,
 } from '../../src/repositories/learningProgressRepository';
+import { recordLearningPerformance } from '../../src/services/adaptiveLearningService';
 import {
   getExercisesByLesson,
   getLessonById,
   getQuestionsByExercise,
 } from '../../src/services/contentService';
+import { processQualifyingActivity } from '../../src/services/gamificationService';
 import { ModuleProgressType } from '../../src/types/modules';
 
 const MODULE_CATEGORIES: readonly ModuleProgressType[] = [
@@ -69,6 +71,24 @@ export default function LessonScreen() {
         );
       }
     }
+
+    recordLearningPerformance({
+      categoryId: lesson.category,
+      topicId: lesson.topicId,
+      correctCount: summary.correctCount,
+      totalCount: summary.totalQuestions,
+    }).catch((err: unknown) => {
+      console.error('Failed to record adaptive performance:', err);
+    });
+
+    const dateKey = new Date().toISOString().slice(0, 10);
+    processQualifyingActivity({
+      eventKey: `lesson:${lesson.id}:${dateKey}`,
+      categoryId: lesson.category,
+      reason: `Completed ${lesson.title}`,
+    }).catch((err: unknown) => {
+      console.error('Failed to process gamification rewards:', err);
+    });
   };
 
   if (lesson && activeExercise && questions.length > 0) {
