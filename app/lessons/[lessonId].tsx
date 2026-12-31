@@ -5,12 +5,26 @@ import { AppText } from '../../src/components/ui/AppText';
 import { Button } from '../../src/components/ui/Button';
 import { Card } from '../../src/components/ui/Card';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
+import { VOCABULARY_ITEMS } from '../../src/constants/moduleContent';
 import { colors, spacing } from '../../src/constants/theme';
+import {
+  recordModuleProgress,
+  recordVocabularyPracticeAttempt,
+} from '../../src/repositories/learningProgressRepository';
 import {
   getExercisesByLesson,
   getLessonById,
   getQuestionsByExercise,
 } from '../../src/services/contentService';
+import { ModuleProgressType } from '../../src/types/modules';
+
+const MODULE_CATEGORIES: readonly ModuleProgressType[] = [
+  'grammar',
+  'reading',
+  'writing',
+  'listening',
+  'speaking',
+];
 
 export default function LessonScreen() {
   const router = useRouter();
@@ -23,11 +37,46 @@ export default function LessonScreen() {
     ? getQuestionsByExercise(activeExercise.id)
     : [];
 
+  const handleExerciseComplete = (summary: {
+    correctCount: number;
+    totalQuestions: number;
+  }) => {
+    if (!lesson) {
+      return;
+    }
+
+    if ((MODULE_CATEGORIES as readonly string[]).includes(lesson.category)) {
+      recordModuleProgress(
+        lesson.category as ModuleProgressType,
+        lesson.id,
+        summary.correctCount,
+        summary.totalQuestions
+      ).catch((err: unknown) => {
+        console.error('Failed to record module progress:', err);
+      });
+    } else if (lesson.category === 'vocabulary') {
+      const passed =
+        summary.totalQuestions > 0 &&
+        summary.correctCount * 2 >= summary.totalQuestions;
+      const relatedWords = VOCABULARY_ITEMS.filter(
+        (item) => item.practiceLessonId === lesson.id
+      );
+      for (const word of relatedWords) {
+        recordVocabularyPracticeAttempt(word.id, passed).catch(
+          (err: unknown) => {
+            console.error('Failed to record vocabulary mastery:', err);
+          }
+        );
+      }
+    }
+  };
+
   if (lesson && activeExercise && questions.length > 0) {
     return (
       <ExerciseContainer
         exercise={activeExercise}
         questions={questions}
+        onComplete={handleExerciseComplete}
         onExit={() => router.back()}
       />
     );

@@ -12,12 +12,17 @@ import { QuestionRenderer } from './QuestionRenderer';
 interface ExerciseContainerProps {
   exercise: Exercise;
   questions: readonly Question[];
+  onComplete?: (summary: {
+    correctCount: number;
+    totalQuestions: number;
+  }) => void;
   onExit: () => void;
 }
 
 export function ExerciseContainer({
   exercise,
   questions,
+  onComplete,
   onExit,
 }: ExerciseContainerProps) {
   const {
@@ -188,7 +193,15 @@ export function ExerciseContainer({
           <Button
             label={isLastQuestion ? 'Finish' : 'Next'}
             variant="primary"
-            onPress={goToNext}
+            onPress={() => {
+              if (isLastQuestion && onComplete) {
+                onComplete({
+                  correctCount: progress.correctCount,
+                  totalQuestions: progress.totalQuestions,
+                });
+              }
+              goToNext();
+            }}
             style={styles.footerButton}
           />
         )}
