@@ -28,6 +28,7 @@ const PROGRESS_TYPES: readonly ModuleProgressType[] = [
   'writing',
   'listening',
   'speaking',
+  'phonics',
 ];
 
 function getRewardAmounts(categoryId: LearningCategoryId): {

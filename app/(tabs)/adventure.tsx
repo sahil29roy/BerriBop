@@ -8,20 +8,9 @@ import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { assets } from '../../src/constants/assets';
 import { LEARNING_WORLDS } from '../../src/constants/worlds';
 import { colors, radius, spacing } from '../../src/constants/theme';
-import {
-  getModuleProgressList,
-  getVocabularyMasteryList,
-} from '../../src/repositories/learningProgressRepository';
-import { LearningWorld, LevelStatus } from '../../src/types/adventure';
-import { ModuleProgressType } from '../../src/types/modules';
-
-const PROGRESS_MODULES: readonly ModuleProgressType[] = [
-  'grammar',
-  'reading',
-  'writing',
-  'listening',
-  'speaking',
-];
+import { getCompletedLessonIds } from '../../src/repositories/learningProgressRepository';
+import { LearningWorld } from '../../src/types/adventure';
+import { applyProgressToWorlds } from '../../src/utils/worldProgress';
 
 export default function AdventureScreen() {
   const router = useRouter();
@@ -29,58 +18,27 @@ export default function AdventureScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      Promise.all([
-        getVocabularyMasteryList(),
-        ...PROGRESS_MODULES.map((type) => getModuleProgressList(type)),
-      ])
-        .then(([vocabList, ...moduleLists]) => {
-          const next = new Set<string>();
-          for (const list of moduleLists) {
-            for (const item of list) {
-              if (item.completed) {
-                next.add(item.itemId);
-              }
-            }
+      let active = true;
+      getCompletedLessonIds()
+        .then((ids) => {
+          if (active) {
+            setCompletedIds(ids);
           }
-          if (vocabList.some((v) => v.attempts > 0)) {
-            next.add('vocabulary-level-1');
-          }
-          setCompletedIds(next);
         })
         .catch((err: unknown) => {
           console.error('Failed to load adventure progress:', err);
         });
+
+      return () => {
+        active = false;
+      };
     }, [])
   );
 
-  const worldsWithProgress = useMemo<LearningWorld[]>(() => {
-    return LEARNING_WORLDS.map((world) => {
-      let previousCompleted = true;
-      const updatedLevels = world.levels.map((level) => {
-        const isDone = completedIds.has(level.id);
-        let status: LevelStatus = 'locked';
-        if (isDone) {
-          status = 'completed';
-          previousCompleted = true;
-        } else if (previousCompleted) {
-          status = 'available';
-          previousCompleted = false;
-        } else {
-          status = 'locked';
-          previousCompleted = false;
-        }
-        return {
-          ...level,
-          status,
-        };
-      });
-
-      return {
-        ...world,
-        levels: updatedLevels,
-      };
-    });
-  }, [completedIds]);
+  const worldsWithProgress = useMemo<LearningWorld[]>(
+    () => applyProgressToWorlds(LEARNING_WORLDS, completedIds),
+    [completedIds]
+  );
 
   const currentLevelId = useMemo(() => {
     for (const world of worldsWithProgress) {

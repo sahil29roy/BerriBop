@@ -89,7 +89,8 @@ export type ModuleProgressType =
   | 'reading'
   | 'writing'
   | 'listening'
-  | 'speaking';
+  | 'speaking'
+  | 'phonics';
 
 export interface ModuleProgressRecord {
   moduleType: ModuleProgressType;
