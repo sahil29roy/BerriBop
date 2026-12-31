@@ -92,6 +92,12 @@ export default function ProfileScreen() {
           onEdit={() => setIsEditing(true)}
         />
       )}
+
+      <Button
+        label="App Settings"
+        variant="secondary"
+        onPress={() => router.push('/settings')}
+      />
     </ScreenContainer>
   );
 }
