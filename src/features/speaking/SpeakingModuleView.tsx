@@ -11,6 +11,7 @@ import {
   getModuleProgressList,
   recordModuleProgress,
 } from '../../repositories/learningProgressRepository';
+import { getLocalDateKey } from '../../repositories/gamificationRepository';
 import { processQualifyingActivity } from '../../services/gamificationService';
 import { ModuleProgressRecord } from '../../types/modules';
 
@@ -46,7 +47,7 @@ export function SpeakingModuleView() {
         ...prev,
         [activityId]: saved,
       }));
-      const dateKey = new Date().toISOString().slice(0, 10);
+      const dateKey = getLocalDateKey();
       await processQualifyingActivity({
         eventKey: `speaking:${activityId}:${dateKey}`,
         categoryId: 'speaking',

@@ -6,6 +6,7 @@ import {
 import {
   awardRewardOnce,
   getGamificationSummary,
+  getLocalDateKey,
   syncLevelAndCheckNotification,
   unlockBadgeIfNew,
   updateStreakAndDailyGoal,
@@ -90,7 +91,7 @@ export async function processQualifyingActivity(input: {
   const streakResult = await updateStreakAndDailyGoal(input.eventKey);
 
   if (streakResult.dailyGoalJustCompleted) {
-    const todayBonusKey = `daily-goal:${new Date().toISOString().slice(0, 10)}`;
+    const todayBonusKey = `daily-goal:${getLocalDateKey()}`;
     if (
       await awardRewardOnce(
         todayBonusKey,

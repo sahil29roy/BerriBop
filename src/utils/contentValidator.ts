@@ -13,6 +13,7 @@ import {
 export interface ContentValidationResult {
   valid: boolean;
   errors: string[];
+  warnings: string[];
 }
 
 const VALID_DIFFICULTIES: readonly ContentDifficulty[] = [
@@ -40,13 +41,36 @@ function isQuestionType(value: string): value is QuestionType {
   return (VALID_QUESTION_TYPES as readonly string[]).includes(value);
 }
 
+function haveSameMultiset(
+  first: readonly string[],
+  second: readonly string[]
+): boolean {
+  if (first.length !== second.length) {
+    return false;
+  }
+  const counts = new Map<string, number>();
+  for (const item of first) {
+    counts.set(item, (counts.get(item) ?? 0) + 1);
+  }
+  for (const item of second) {
+    const next = (counts.get(item) ?? 0) - 1;
+    if (next < 0) {
+      return false;
+    }
+    counts.set(item, next);
+  }
+  return true;
+}
+
 function validateQuestion(
   question: Question,
   exerciseIds: Set<string>,
   errors: string[]
 ): void {
-  if (!question.id || !question.prompt) {
-    errors.push(`Question "${question.id || 'unknown'}" is missing required fields.`);
+  if (!question.id || !question.prompt?.trim()) {
+    errors.push(
+      `Question "${question.id || 'unknown'}" is missing required id or prompt.`
+    );
   }
   if (!exerciseIds.has(question.exerciseId)) {
     errors.push(
@@ -71,8 +95,24 @@ function validateQuestion(
       if (!question.options || question.options.length < 2) {
         errors.push(`Question "${question.id}" must have at least 2 options.`);
       } else {
-        const optionIds = new Set(question.options.map((opt) => opt.id));
-        if (!question.correctOptionId || !optionIds.has(question.correctOptionId)) {
+        const optionIds = new Set<string>();
+        for (const opt of question.options) {
+          if (!opt.id || !opt.label?.trim()) {
+            errors.push(
+              `Question "${question.id}" has an option with missing id or label.`
+            );
+          }
+          if (optionIds.has(opt.id)) {
+            errors.push(
+              `Question "${question.id}" has duplicate option ID "${opt.id}".`
+            );
+          }
+          optionIds.add(opt.id);
+        }
+        if (
+          !question.correctOptionId ||
+          !optionIds.has(question.correctOptionId)
+        ) {
           errors.push(
             `Question "${question.id}" has invalid correctOptionId "${question.correctOptionId ?? ''}".`
           );
@@ -99,11 +139,13 @@ function validateQuestion(
     case 'fill_in_blank': {
       if (
         !question.sentenceTemplate ||
+        !question.sentenceTemplate.includes('___') ||
         !question.acceptedAnswers ||
-        question.acceptedAnswers.length === 0
+        question.acceptedAnswers.length === 0 ||
+        question.acceptedAnswers.some((ans) => !ans.trim())
       ) {
         errors.push(
-          `Fill-in-blank question "${question.id}" requires sentenceTemplate and acceptedAnswers.`
+          `Fill-in-blank question "${question.id}" requires sentenceTemplate with "___" and non-empty acceptedAnswers.`
         );
       }
       break;
@@ -113,6 +155,21 @@ function validateQuestion(
         errors.push(
           `Matching question "${question.id}" requires at least 2 pairs.`
         );
+      } else {
+        const pairIds = new Set<string>();
+        for (const pair of question.pairs) {
+          if (!pair.id || !pair.left?.trim() || !pair.right?.trim()) {
+            errors.push(
+              `Matching question "${question.id}" has an incomplete pair.`
+            );
+          }
+          if (pairIds.has(pair.id)) {
+            errors.push(
+              `Matching question "${question.id}" has duplicate pair ID "${pair.id}".`
+            );
+          }
+          pairIds.add(pair.id);
+        }
       }
       break;
     }
@@ -121,7 +178,7 @@ function validateQuestion(
         !question.shuffledWords ||
         !question.correctOrder ||
         question.shuffledWords.length === 0 ||
-        question.shuffledWords.length !== question.correctOrder.length
+        !haveSameMultiset(question.shuffledWords, question.correctOrder)
       ) {
         errors.push(
           `Word-ordering question "${question.id}" has mismatched shuffledWords and correctOrder.`
@@ -138,15 +195,29 @@ export function validateContentDataset(
   bundles: readonly LessonBundle[]
 ): ContentValidationResult {
   const errors: string[] = [];
+  const warnings: string[] = [];
   const categoryIds = new Set<LearningCategoryId>();
   const topicIds = new Set<string>();
   const lessonIds = new Set<string>();
   const exerciseIds = new Set<string>();
   const questionIds = new Set<string>();
+  const seenPrompts = new Map<string, string>();
+
+  if (categories.length === 0) {
+    errors.push('Categories collection is empty.');
+  }
+  if (topics.length === 0) {
+    errors.push('Topics collection is empty.');
+  }
+  if (bundles.length === 0) {
+    errors.push('Lesson bundles collection is empty.');
+  }
 
   for (const category of categories) {
     if (!category.id || !category.name || !category.worldId) {
-      errors.push(`Category "${category.id || 'unknown'}" is missing required fields.`);
+      errors.push(
+        `Category "${category.id || 'unknown'}" is missing required fields.`
+      );
     }
     if (categoryIds.has(category.id)) {
       errors.push(`Duplicate category ID "${category.id}".`);
@@ -156,7 +227,9 @@ export function validateContentDataset(
 
   for (const topic of topics) {
     if (!topic.id || !topic.title) {
-      errors.push(`Topic "${topic.id || 'unknown'}" is missing required fields.`);
+      errors.push(
+        `Topic "${topic.id || 'unknown'}" is missing required fields.`
+      );
     }
     if (topicIds.has(topic.id)) {
       errors.push(`Duplicate topic ID "${topic.id}".`);
@@ -175,7 +248,12 @@ export function validateContentDataset(
   for (const bundle of bundles) {
     const lesson: Lesson = bundle.lesson;
     if (!lesson.id || !lesson.title) {
-      errors.push(`Lesson "${lesson.id || 'unknown'}" is missing required fields.`);
+      errors.push(
+        `Lesson "${lesson.id || 'unknown'}" is missing required fields.`
+      );
+    }
+    if (lesson.exerciseIds.length === 0) {
+      errors.push(`Lesson "${lesson.id}" has no exerciseIds.`);
     }
     if (lessonIds.has(lesson.id)) {
       errors.push(`Duplicate lesson ID "${lesson.id}".`);
@@ -199,7 +277,12 @@ export function validateContentDataset(
 
     for (const exercise of bundle.exercises) {
       if (!exercise.id || !exercise.title) {
-        errors.push(`Exercise "${exercise.id || 'unknown'}" is missing required fields.`);
+        errors.push(
+          `Exercise "${exercise.id || 'unknown'}" is missing required fields.`
+        );
+      }
+      if (exercise.questionIds.length === 0) {
+        errors.push(`Exercise "${exercise.id}" has no questionIds.`);
       }
       if (exerciseIds.has(exercise.id)) {
         errors.push(`Duplicate exercise ID "${exercise.id}".`);
@@ -221,6 +304,15 @@ export function validateContentDataset(
     for (const question of bundle.questions) {
       if (questionIds.has(question.id)) {
         errors.push(`Duplicate question ID "${question.id}".`);
+      }
+      const normalizedPrompt = question.prompt.trim().toLowerCase();
+      const previousId = seenPrompts.get(normalizedPrompt);
+      if (previousId) {
+        warnings.push(
+          `Question "${question.id}" shares prompt with "${previousId}".`
+        );
+      } else if (normalizedPrompt) {
+        seenPrompts.set(normalizedPrompt, question.id);
       }
       questionIds.add(question.id);
       allQuestions.push(question);
@@ -244,5 +336,6 @@ export function validateContentDataset(
   return {
     valid: errors.length === 0,
     errors,
+    warnings,
   };
 }

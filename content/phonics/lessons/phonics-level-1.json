@@ -5,7 +5,7 @@
     "title": "Sound Safari",
     "description": "Match starting letter sounds and rhymes.",
     "category": "phonics",
-    "difficulty": "hard",
+    "difficulty": "easy",
     "displayOrder": 1,
     "estimatedMinutes": 4,
     "exerciseIds": ["phonics-ex-1"]
@@ -15,7 +15,7 @@
       "id": "phonics-ex-1",
       "lessonId": "phonics-level-1",
       "title": "Letter Sound Safari",
-      "difficulty": "hard",
+      "difficulty": "easy",
       "displayOrder": 1,
       "questionIds": ["ph-q1", "ph-q2"]
     }

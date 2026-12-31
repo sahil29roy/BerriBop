@@ -62,7 +62,7 @@
       "difficulty": "medium",
       "displayOrder": 3,
       "sentenceTemplate": "The sky on a sunny day is ___.",
-      "acceptedAnswers": ["blue"],
+      "acceptedAnswers": ["blue", "sky blue"],
       "explanation": "A clear daytime sky is blue."
     },
     {

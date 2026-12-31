@@ -11,8 +11,8 @@ interface LevelNodeProps {
 }
 
 const STATUS_LABELS: Record<AdventureLevel['status'], string> = {
-  available: 'Ready',
-  completed: 'Done',
+  available: '★ Ready',
+  completed: '✓ Done',
   locked: 'Locked',
 };
 
@@ -67,9 +67,11 @@ export function LevelNode({
             variant="caption"
             color={isLocked ? 'disabledText' : 'textSecondary'}
           >
-            {isCurrentPosition
-              ? 'You are here'
-              : STATUS_LABELS[level.status]}
+            {isLocked
+              ? 'Complete the previous level to unlock'
+              : isCurrentPosition
+                ? 'You are here'
+                : STATUS_LABELS[level.status]}
           </AppText>
         </View>
 

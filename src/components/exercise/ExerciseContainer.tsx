@@ -164,14 +164,17 @@ export function ExerciseContainer({
           }
           style={styles.feedbackCard}
         >
-          <AppText variant="button" color="darkBrown">
-            {currentEvaluation.feedbackMessage}
-          </AppText>
-          {currentEvaluation.explanation ? (
-            <AppText variant="caption" color="darkBrown">
-              {currentEvaluation.explanation}
+          <View accessibilityLiveRegion="polite">
+            <AppText variant="button" color="darkBrown">
+              {currentEvaluation.isCorrect ? '✓ ' : '• '}
+              {currentEvaluation.feedbackMessage}
             </AppText>
-          ) : null}
+            {currentEvaluation.explanation ? (
+              <AppText variant="caption" color="darkBrown">
+                {currentEvaluation.explanation}
+              </AppText>
+            ) : null}
+          </View>
         </Card>
       ) : null}
 

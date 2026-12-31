@@ -1,7 +1,10 @@
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { useFocusEffect } from 'expo-router';
 import { assets, AudioAssetKey } from '../../constants/assets';
 import { colors, radius, spacing } from '../../constants/theme';
+import { loadSettings } from '../../services/settingsService';
 import { AppText } from '../ui/AppText';
 import { Button } from '../ui/Button';
 
@@ -17,12 +20,44 @@ export function AudioPlayerControl({
   const source = audioKey ? assets.audio[audioKey] : null;
   const player = useAudioPlayer(source);
   const status = useAudioPlayerStatus(player);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      loadSettings()
+        .then((settings) => {
+          if (active) {
+            setSoundEnabled(settings.soundEffectsEnabled);
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setSoundEnabled(true);
+          }
+        });
+
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
 
   if (!source) {
     return (
       <View style={styles.unavailableBox}>
         <AppText variant="caption" color="textSecondary">
           Audio not available for this item yet.
+        </AppText>
+      </View>
+    );
+  }
+
+  if (!soundEnabled) {
+    return (
+      <View style={styles.unavailableBox}>
+        <AppText variant="caption" color="textSecondary">
+          Sound is muted in Settings.
         </AppText>
       </View>
     );
