@@ -1,0 +1,50 @@
+{
+  "lesson": {
+    "id": "reading-level-1",
+    "topicId": "reading-topic-1",
+    "title": "Storybook Glade",
+    "description": "Read a short clue and answer the question.",
+    "category": "reading",
+    "difficulty": "easy",
+    "displayOrder": 1,
+    "estimatedMinutes": 3,
+    "exerciseIds": ["reading-ex-1"]
+  },
+  "exercises": [
+    {
+      "id": "reading-ex-1",
+      "lessonId": "reading-level-1",
+      "title": "Mini Story Clues",
+      "difficulty": "easy",
+      "displayOrder": 1,
+      "questionIds": ["read-q1", "read-q2"]
+    }
+  ],
+  "questions": [
+    {
+      "id": "read-q1",
+      "exerciseId": "reading-ex-1",
+      "type": "multiple_choice",
+      "prompt": "Tom has a red ball. What colour is Tom's ball?",
+      "difficulty": "easy",
+      "displayOrder": 1,
+      "options": [
+        { "id": "read-a", "label": "Red" },
+        { "id": "read-b", "label": "Green" },
+        { "id": "read-c", "label": "Blue" }
+      ],
+      "correctOptionId": "read-a",
+      "explanation": "The story says Tom has a red ball."
+    },
+    {
+      "id": "read-q2",
+      "exerciseId": "reading-ex-1",
+      "type": "true_false",
+      "prompt": "A story book is something you can read.",
+      "difficulty": "easy",
+      "displayOrder": 2,
+      "correctBoolean": true,
+      "explanation": "Yes, we read story books!"
+    }
+  ]
+}

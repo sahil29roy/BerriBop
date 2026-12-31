@@ -1,0 +1,10 @@
+[
+  {
+    "id": "vocabulary-topic-1",
+    "categoryId": "vocabulary",
+    "worldId": "vocabulary",
+    "title": "Everyday Words & Friends",
+    "description": "Learn friendly everyday nouns and animal names.",
+    "displayOrder": 1
+  }
+]

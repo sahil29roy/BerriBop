@@ -1,12 +1,90 @@
-import { useLocalSearchParams } from 'expo-router';
-import { Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { LevelNode } from '../../src/components/adventure/LevelNode';
+import { AppText } from '../../src/components/ui/AppText';
+import { Button } from '../../src/components/ui/Button';
+import { Card } from '../../src/components/ui/Card';
+import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
+import { getWorldById } from '../../src/constants/worlds';
+import { colors, spacing } from '../../src/constants/theme';
 
 export default function WorldScreen() {
+  const router = useRouter();
   const { worldId } = useLocalSearchParams<{ worldId: string }>();
+  const world = worldId ? getWorldById(worldId) : undefined;
+
+  if (!world) {
+    return (
+      <ScreenContainer contentContainerStyle={styles.emptyContainer}>
+        <Card style={styles.emptyCard}>
+          <AppText variant="subtitle" color="darkBrown" align="center">
+            World not found
+          </AppText>
+          <AppText variant="body" color="textSecondary" align="center">
+            This learning world is not available yet.
+          </AppText>
+          <Button label="Back" variant="primary" onPress={() => router.back()} />
+        </Card>
+      </ScreenContainer>
+    );
+  }
+
+  const firstAvailable = world.levels.find(
+    (level) => level.status === 'available'
+  );
 
   return (
-    <View>
-      <Text>{worldId}</Text>
-    </View>
+    <ScreenContainer scrollable contentContainerStyle={styles.container}>
+      <Card backgroundColor={world.accentColor} style={styles.headerCard}>
+        <AppText variant="caption" color="darkBrown">
+          {world.category}
+        </AppText>
+        <AppText variant="heading" color="darkBrown">
+          {world.name}
+        </AppText>
+        <AppText variant="body" color="darkBrown">
+          {world.description}
+        </AppText>
+      </Card>
+
+      <View style={styles.levelsSection}>
+        <AppText variant="subtitle" color="darkBrown">
+          World Levels
+        </AppText>
+        {world.levels.map((level, index) => (
+          <LevelNode
+            key={level.id}
+            level={level}
+            isCurrentPosition={level.id === firstAvailable?.id}
+            showConnector={index < world.levels.length - 1}
+            onPress={(levelId) => router.push(`/lessons/${levelId}`)}
+          />
+        ))}
+      </View>
+
+      <Button label="Back" variant="secondary" onPress={() => router.back()} />
+    </ScreenContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    gap: spacing.lg,
+  },
+  emptyContainer: {
+    justifyContent: 'center',
+  },
+  emptyCard: {
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  headerCard: {
+    gap: spacing.xs,
+    padding: spacing.lg,
+  },
+  levelsSection: {
+    gap: spacing.xs,
+  },
+});

@@ -1,0 +1,110 @@
+{
+  "lesson": {
+    "id": "vocabulary-level-1",
+    "topicId": "vocabulary-topic-1",
+    "title": "First Words Meadow",
+    "description": "Explore everyday words with all six question styles.",
+    "category": "vocabulary",
+    "difficulty": "easy",
+    "displayOrder": 1,
+    "estimatedMinutes": 5,
+    "exerciseIds": ["vocabulary-ex-1"]
+  },
+  "exercises": [
+    {
+      "id": "vocabulary-ex-1",
+      "lessonId": "vocabulary-level-1",
+      "title": "Meadow Word Adventure",
+      "instructions": "Try each playful question to practice your words!",
+      "difficulty": "easy",
+      "displayOrder": 1,
+      "questionIds": [
+        "voc-q1",
+        "voc-q2",
+        "voc-q3",
+        "voc-q4",
+        "voc-q5",
+        "voc-q6"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "voc-q1",
+      "exerciseId": "vocabulary-ex-1",
+      "type": "multiple_choice",
+      "prompt": "Which word is a fruit?",
+      "difficulty": "easy",
+      "displayOrder": 1,
+      "explanation": "An apple is a sweet fruit!",
+      "options": [
+        { "id": "opt-a", "label": "Apple" },
+        { "id": "opt-b", "label": "Chair" },
+        { "id": "opt-c", "label": "Pencil" }
+      ],
+      "correctOptionId": "opt-a"
+    },
+    {
+      "id": "voc-q2",
+      "exerciseId": "vocabulary-ex-1",
+      "type": "true_false",
+      "prompt": "The sun is bright and yellow.",
+      "difficulty": "easy",
+      "displayOrder": 2,
+      "explanation": "Yes! The sun shines bright yellow.",
+      "correctBoolean": true
+    },
+    {
+      "id": "voc-q3",
+      "exerciseId": "vocabulary-ex-1",
+      "type": "fill_in_blank",
+      "prompt": "Complete the sentence with the missing colour word:",
+      "difficulty": "medium",
+      "displayOrder": 3,
+      "sentenceTemplate": "The sky on a sunny day is ___.",
+      "acceptedAnswers": ["blue"],
+      "explanation": "A clear daytime sky is blue."
+    },
+    {
+      "id": "voc-q4",
+      "exerciseId": "vocabulary-ex-1",
+      "type": "match_following",
+      "prompt": "Match each animal with its sound:",
+      "difficulty": "medium",
+      "displayOrder": 4,
+      "pairs": [
+        { "id": "pair-1", "left": "Cat", "right": "Meow" },
+        { "id": "pair-2", "left": "Dog", "right": "Woof" },
+        { "id": "pair-3", "left": "Cow", "right": "Moo" }
+      ],
+      "explanation": "Cats say meow, dogs say woof, and cows say moo!"
+    },
+    {
+      "id": "voc-q5",
+      "exerciseId": "vocabulary-ex-1",
+      "type": "word_ordering",
+      "prompt": "Put the words in order to make a sentence:",
+      "difficulty": "hard",
+      "displayOrder": 5,
+      "shuffledWords": ["happy", "The", "bear", "is"],
+      "correctOrder": ["The", "bear", "is", "happy"],
+      "explanation": "\"The bear is happy\" is a complete sentence."
+    },
+    {
+      "id": "voc-q6",
+      "exerciseId": "vocabulary-ex-1",
+      "type": "image_based",
+      "prompt": "Who is this friendly BerriBop character?",
+      "difficulty": "easy",
+      "displayOrder": 6,
+      "imageKey": "parrot",
+      "options": [
+        { "id": "img-a", "label": "Bear" },
+        { "id": "img-b", "label": "Parrot" },
+        { "id": "img-c", "label": "Rabbit" }
+      ],
+      "correctOptionId": "img-b",
+      "explanation": "That is our purple parrot friend!"
+    }
+  ]
+}

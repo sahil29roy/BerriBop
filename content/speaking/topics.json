@@ -1,0 +1,10 @@
+[
+  {
+    "id": "speaking-topic-1",
+    "categoryId": "speaking",
+    "worldId": "speaking",
+    "title": "Friendly Greetings",
+    "description": "Practice polite greetings and everyday replies.",
+    "displayOrder": 1
+  }
+]

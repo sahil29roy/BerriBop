@@ -1,0 +1,53 @@
+{
+  "lesson": {
+    "id": "phonics-level-1",
+    "topicId": "phonics-topic-1",
+    "title": "Sound Safari",
+    "description": "Match starting letter sounds and rhymes.",
+    "category": "phonics",
+    "difficulty": "hard",
+    "displayOrder": 1,
+    "estimatedMinutes": 4,
+    "exerciseIds": ["phonics-ex-1"]
+  },
+  "exercises": [
+    {
+      "id": "phonics-ex-1",
+      "lessonId": "phonics-level-1",
+      "title": "Letter Sound Safari",
+      "difficulty": "hard",
+      "displayOrder": 1,
+      "questionIds": ["ph-q1", "ph-q2"]
+    }
+  ],
+  "questions": [
+    {
+      "id": "ph-q1",
+      "exerciseId": "phonics-ex-1",
+      "type": "multiple_choice",
+      "prompt": "Which word rhymes with \"star\"?",
+      "difficulty": "medium",
+      "displayOrder": 1,
+      "options": [
+        { "id": "ph-a", "label": "Car" },
+        { "id": "ph-b", "label": "Book" },
+        { "id": "ph-c", "label": "Tree" }
+      ],
+      "correctOptionId": "ph-a",
+      "explanation": "Star and car end with the same '-ar' sound!"
+    },
+    {
+      "id": "ph-q2",
+      "exerciseId": "phonics-ex-1",
+      "type": "match_following",
+      "prompt": "Match each letter with a word that starts with it:",
+      "difficulty": "hard",
+      "displayOrder": 2,
+      "pairs": [
+        { "id": "ph-pair-1", "left": "B", "right": "Bear" },
+        { "id": "ph-pair-2", "left": "P", "right": "Parrot" }
+      ],
+      "explanation": "B is for Bear and P is for Parrot!"
+    }
+  ]
+}
