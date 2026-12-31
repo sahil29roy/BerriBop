@@ -15,6 +15,7 @@ const PROGRESS_MODULES: readonly ModuleProgressType[] = [
   'writing',
   'listening',
   'speaking',
+  'phonics',
 ];
 
 function formatCategoryLabel(category: string): LearningInterest {

@@ -28,6 +28,7 @@ const MODULE_CATEGORIES: readonly ModuleProgressType[] = [
   'writing',
   'listening',
   'speaking',
+  'phonics',
 ];
 
 export default function LessonScreen() {

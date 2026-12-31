@@ -233,3 +233,53 @@ export async function getModuleProgressList(
     updatedAt: row.updated_at,
   }));
 }
+
+export async function getCompletedLessonIds(): Promise<Set<string>> {
+  const profileId = await ensureProgressTables();
+  const db = await initializeDatabase();
+  const completed = new Set<string>();
+
+  const moduleRows = await db.getAllAsync<{ item_id: string }>(
+    `
+      SELECT item_id
+      FROM module_progress
+      WHERE profile_id = ? AND completed = 1;
+    `,
+    [profileId]
+  );
+  for (const row of moduleRows) {
+    completed.add(row.item_id);
+  }
+
+  const vocabRows = await db.getAllAsync<{ word_id: string }>(
+    `
+      SELECT word_id
+      FROM vocabulary_mastery
+      WHERE profile_id = ? AND attempts > 0
+      LIMIT 1;
+    `,
+    [profileId]
+  );
+  if (vocabRows.length > 0) {
+    completed.add('vocabulary-level-1');
+  }
+
+  const attemptTable = await db.getFirstAsync<{ name: string }>(
+    `SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'exercise_attempts';`
+  );
+  if (attemptTable) {
+    const attemptRows = await db.getAllAsync<{ lesson_id: string }>(
+      `
+        SELECT DISTINCT lesson_id
+        FROM exercise_attempts
+        WHERE profile_id = ?;
+      `,
+      [profileId]
+    );
+    for (const row of attemptRows) {
+      completed.add(row.lesson_id);
+    }
+  }
+
+  return completed;
+}

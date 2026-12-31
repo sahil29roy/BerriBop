@@ -1,5 +1,6 @@
+import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { LevelNode } from '../../src/components/adventure/LevelNode';
 import { AppText } from '../../src/components/ui/AppText';
 import { Button } from '../../src/components/ui/Button';
@@ -13,11 +14,38 @@ import { ReadingModuleView } from '../../src/features/reading/ReadingModuleView'
 import { SpeakingModuleView } from '../../src/features/speaking/SpeakingModuleView';
 import { VocabularyModuleView } from '../../src/features/vocabulary/VocabularyModuleView';
 import { WritingModuleView } from '../../src/features/writing/WritingModuleView';
+import { getCompletedLessonIds } from '../../src/repositories/learningProgressRepository';
+import { applyProgressToWorld } from '../../src/utils/worldProgress';
 
 export default function WorldScreen() {
   const router = useRouter();
   const { worldId } = useLocalSearchParams<{ worldId: string }>();
-  const world = worldId ? getWorldById(worldId) : undefined;
+  const baseWorld = worldId ? getWorldById(worldId) : undefined;
+  const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      getCompletedLessonIds()
+        .then((ids) => {
+          if (active) {
+            setCompletedIds(ids);
+          }
+        })
+        .catch((err: unknown) => {
+          console.error('Failed to load world progress:', err);
+        });
+
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
+
+  const world = useMemo(
+    () => (baseWorld ? applyProgressToWorld(baseWorld, completedIds) : undefined),
+    [baseWorld, completedIds]
+  );
 
   if (!world) {
     return (
