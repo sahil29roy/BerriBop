@@ -7,6 +7,12 @@ import { Card } from '../../src/components/ui/Card';
 import { ScreenContainer } from '../../src/components/ui/ScreenContainer';
 import { getWorldById } from '../../src/constants/worlds';
 import { colors, spacing } from '../../src/constants/theme';
+import { GrammarModuleView } from '../../src/features/grammar/GrammarModuleView';
+import { ListeningModuleView } from '../../src/features/listening/ListeningModuleView';
+import { ReadingModuleView } from '../../src/features/reading/ReadingModuleView';
+import { SpeakingModuleView } from '../../src/features/speaking/SpeakingModuleView';
+import { VocabularyModuleView } from '../../src/features/vocabulary/VocabularyModuleView';
+import { WritingModuleView } from '../../src/features/writing/WritingModuleView';
 
 export default function WorldScreen() {
   const router = useRouter();
@@ -29,9 +35,47 @@ export default function WorldScreen() {
     );
   }
 
-  const firstAvailable = world.levels.find(
-    (level) => level.status === 'available'
-  );
+  const handleStartLesson = (lessonId: string) => {
+    router.push(`/lessons/${lessonId}`);
+  };
+
+  const renderModuleContent = () => {
+    switch (world.id) {
+      case 'vocabulary':
+        return <VocabularyModuleView onStartLesson={handleStartLesson} />;
+      case 'grammar':
+        return <GrammarModuleView onStartLesson={handleStartLesson} />;
+      case 'reading':
+        return <ReadingModuleView onStartLesson={handleStartLesson} />;
+      case 'writing':
+        return <WritingModuleView onStartLesson={handleStartLesson} />;
+      case 'listening':
+        return <ListeningModuleView onStartLesson={handleStartLesson} />;
+      case 'speaking':
+        return <SpeakingModuleView />;
+      default: {
+        const firstAvailable = world.levels.find(
+          (level) => level.status === 'available'
+        );
+        return (
+          <View style={styles.levelsSection}>
+            <AppText variant="subtitle" color="darkBrown">
+              World Levels
+            </AppText>
+            {world.levels.map((level, index) => (
+              <LevelNode
+                key={level.id}
+                level={level}
+                isCurrentPosition={level.id === firstAvailable?.id}
+                showConnector={index < world.levels.length - 1}
+                onPress={handleStartLesson}
+              />
+            ))}
+          </View>
+        );
+      }
+    }
+  };
 
   return (
     <ScreenContainer scrollable contentContainerStyle={styles.container}>
@@ -47,20 +91,7 @@ export default function WorldScreen() {
         </AppText>
       </Card>
 
-      <View style={styles.levelsSection}>
-        <AppText variant="subtitle" color="darkBrown">
-          World Levels
-        </AppText>
-        {world.levels.map((level, index) => (
-          <LevelNode
-            key={level.id}
-            level={level}
-            isCurrentPosition={level.id === firstAvailable?.id}
-            showConnector={index < world.levels.length - 1}
-            onPress={(levelId) => router.push(`/lessons/${levelId}`)}
-          />
-        ))}
-      </View>
+      {renderModuleContent()}
 
       <Button label="Back" variant="secondary" onPress={() => router.back()} />
     </ScreenContainer>
