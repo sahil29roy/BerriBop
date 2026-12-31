@@ -18,6 +18,7 @@ import {
   getLessonById,
   getQuestionsByExercise,
 } from '../../src/services/contentService';
+import { getLocalDateKey } from '../../src/repositories/gamificationRepository';
 import { processQualifyingActivity } from '../../src/services/gamificationService';
 import { ModuleProgressType } from '../../src/types/modules';
 
@@ -91,7 +92,7 @@ export default function LessonScreen() {
       console.error('Failed to record adaptive performance:', err);
     });
 
-    const dateKey = new Date().toISOString().slice(0, 10);
+    const dateKey = getLocalDateKey();
     processQualifyingActivity({
       eventKey: `lesson:${lesson.id}:${dateKey}`,
       categoryId: lesson.category,

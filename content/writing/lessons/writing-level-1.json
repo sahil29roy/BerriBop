@@ -5,7 +5,7 @@
     "title": "Letter Valley",
     "description": "Type missing words and arrange simple sentences.",
     "category": "writing",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "displayOrder": 1,
     "estimatedMinutes": 4,
     "exerciseIds": ["writing-ex-1"]
@@ -15,7 +15,7 @@
       "id": "writing-ex-1",
       "lessonId": "writing-level-1",
       "title": "Word Builders",
-      "difficulty": "medium",
+      "difficulty": "easy",
       "displayOrder": 1,
       "questionIds": ["writ-q1", "writ-q2"]
     }
