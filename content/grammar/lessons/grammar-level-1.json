@@ -1,0 +1,51 @@
+{
+  "lesson": {
+    "id": "grammar-level-1",
+    "topicId": "grammar-topic-1",
+    "title": "Sentence Garden",
+    "description": "Practice choosing the right action word.",
+    "category": "grammar",
+    "difficulty": "easy",
+    "displayOrder": 1,
+    "estimatedMinutes": 3,
+    "exerciseIds": ["grammar-ex-1"]
+  },
+  "exercises": [
+    {
+      "id": "grammar-ex-1",
+      "lessonId": "grammar-level-1",
+      "title": "Sentence Builders",
+      "instructions": "Pick the word that fits best.",
+      "difficulty": "easy",
+      "displayOrder": 1,
+      "questionIds": ["gram-q1", "gram-q2"]
+    }
+  ],
+  "questions": [
+    {
+      "id": "gram-q1",
+      "exerciseId": "grammar-ex-1",
+      "type": "multiple_choice",
+      "prompt": "The bird ___ in the sky.",
+      "difficulty": "easy",
+      "displayOrder": 1,
+      "options": [
+        { "id": "gram-a", "label": "flies" },
+        { "id": "gram-b", "label": "fly" },
+        { "id": "gram-c", "label": "flying" }
+      ],
+      "correctOptionId": "gram-a",
+      "explanation": "With 'The bird', we use 'flies'."
+    },
+    {
+      "id": "gram-q2",
+      "exerciseId": "grammar-ex-1",
+      "type": "true_false",
+      "prompt": "\"She likes apples.\" is a correct sentence.",
+      "difficulty": "medium",
+      "displayOrder": 2,
+      "correctBoolean": true,
+      "explanation": "Yes! 'She likes apples.' is correct."
+    }
+  ]
+}

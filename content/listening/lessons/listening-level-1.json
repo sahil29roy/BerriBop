@@ -1,0 +1,51 @@
+{
+  "lesson": {
+    "id": "listening-level-1",
+    "topicId": "listening-topic-1",
+    "title": "Echo Pond",
+    "description": "Match sound clues with the right pictures and words.",
+    "category": "listening",
+    "difficulty": "easy",
+    "displayOrder": 1,
+    "estimatedMinutes": 3,
+    "exerciseIds": ["listening-ex-1"]
+  },
+  "exercises": [
+    {
+      "id": "listening-ex-1",
+      "lessonId": "listening-level-1",
+      "title": "Pond Sound Match",
+      "difficulty": "easy",
+      "displayOrder": 1,
+      "questionIds": ["list-q1", "list-q2"]
+    }
+  ],
+  "questions": [
+    {
+      "id": "list-q1",
+      "exerciseId": "listening-ex-1",
+      "type": "image_based",
+      "prompt": "Which BerriBop friend is shown here?",
+      "difficulty": "easy",
+      "displayOrder": 1,
+      "imageKey": "bear",
+      "options": [
+        { "id": "list-a", "label": "Bear" },
+        { "id": "list-b", "label": "Parrot" },
+        { "id": "list-c", "label": "Frog" }
+      ],
+      "correctOptionId": "list-a",
+      "explanation": "That is our friendly bear!"
+    },
+    {
+      "id": "list-q2",
+      "exerciseId": "listening-ex-1",
+      "type": "true_false",
+      "prompt": "We use our ears to listen carefully.",
+      "difficulty": "easy",
+      "displayOrder": 2,
+      "correctBoolean": true,
+      "explanation": "Yes, listening uses our ears."
+    }
+  ]
+}

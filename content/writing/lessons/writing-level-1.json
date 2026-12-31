@@ -1,0 +1,47 @@
+{
+  "lesson": {
+    "id": "writing-level-1",
+    "topicId": "writing-topic-1",
+    "title": "Letter Valley",
+    "description": "Type missing words and arrange simple sentences.",
+    "category": "writing",
+    "difficulty": "medium",
+    "displayOrder": 1,
+    "estimatedMinutes": 4,
+    "exerciseIds": ["writing-ex-1"]
+  },
+  "exercises": [
+    {
+      "id": "writing-ex-1",
+      "lessonId": "writing-level-1",
+      "title": "Word Builders",
+      "difficulty": "medium",
+      "displayOrder": 1,
+      "questionIds": ["writ-q1", "writ-q2"]
+    }
+  ],
+  "questions": [
+    {
+      "id": "writ-q1",
+      "exerciseId": "writing-ex-1",
+      "type": "fill_in_blank",
+      "prompt": "Type the missing animal word:",
+      "difficulty": "medium",
+      "displayOrder": 1,
+      "sentenceTemplate": "A baby dog is called a ___.",
+      "acceptedAnswers": ["puppy"],
+      "explanation": "A baby dog is a puppy!"
+    },
+    {
+      "id": "writ-q2",
+      "exerciseId": "writing-ex-1",
+      "type": "word_ordering",
+      "prompt": "Arrange the words into a greeting:",
+      "difficulty": "easy",
+      "displayOrder": 2,
+      "shuffledWords": ["morning", "Good"],
+      "correctOrder": ["Good", "morning"],
+      "explanation": "\"Good morning\" is a friendly greeting."
+    }
+  ]
+}

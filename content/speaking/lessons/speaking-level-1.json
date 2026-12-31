@@ -1,0 +1,50 @@
+{
+  "lesson": {
+    "id": "speaking-level-1",
+    "topicId": "speaking-topic-1",
+    "title": "Greeting Hill",
+    "description": "Practice polite greetings and friendly replies.",
+    "category": "speaking",
+    "difficulty": "easy",
+    "displayOrder": 1,
+    "estimatedMinutes": 3,
+    "exerciseIds": ["speaking-ex-1"]
+  },
+  "exercises": [
+    {
+      "id": "speaking-ex-1",
+      "lessonId": "speaking-level-1",
+      "title": "Hello & Welcome",
+      "difficulty": "easy",
+      "displayOrder": 1,
+      "questionIds": ["sp-q1", "sp-q2"]
+    }
+  ],
+  "questions": [
+    {
+      "id": "sp-q1",
+      "exerciseId": "speaking-ex-1",
+      "type": "multiple_choice",
+      "prompt": "What do you say when someone gives you a gift?",
+      "difficulty": "easy",
+      "displayOrder": 1,
+      "options": [
+        { "id": "sp-a", "label": "Thank you!" },
+        { "id": "sp-b", "label": "Goodbye!" },
+        { "id": "sp-c", "label": "Goodnight!" }
+      ],
+      "correctOptionId": "sp-a",
+      "explanation": "Saying 'Thank you!' is polite and kind."
+    },
+    {
+      "id": "sp-q2",
+      "exerciseId": "speaking-ex-1",
+      "type": "true_false",
+      "prompt": "\"Hello, friend!\" is a welcoming greeting.",
+      "difficulty": "easy",
+      "displayOrder": 2,
+      "correctBoolean": true,
+      "explanation": "Yes, 'Hello, friend!' is warm and friendly."
+    }
+  ]
+}
