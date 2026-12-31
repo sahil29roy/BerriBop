@@ -11,6 +11,7 @@ import {
   recordModuleProgress,
   recordVocabularyPracticeAttempt,
 } from '../../src/repositories/learningProgressRepository';
+import { recordExerciseAttempt } from '../../src/repositories/settingsRepository';
 import { recordLearningPerformance } from '../../src/services/adaptiveLearningService';
 import {
   getExercisesByLesson,
@@ -71,6 +72,15 @@ export default function LessonScreen() {
         );
       }
     }
+
+    recordExerciseAttempt({
+      lessonId: lesson.id,
+      exerciseId: activeExercise.id,
+      correctCount: summary.correctCount,
+      totalCount: summary.totalQuestions,
+    }).catch((err: unknown) => {
+      console.error('Failed to record exercise attempt:', err);
+    });
 
     recordLearningPerformance({
       categoryId: lesson.category,

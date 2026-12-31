@@ -21,6 +21,7 @@ export default function RootLayout() {
         <Stack.Screen name="lessons" />
         <Stack.Screen name="worlds/[worldId]" />
         <Stack.Screen name="parent" />
+        <Stack.Screen name="settings" />
       </Stack>
     </>
   );
