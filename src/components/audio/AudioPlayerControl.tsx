@@ -21,6 +21,7 @@ export function AudioPlayerControl({
   const player = useAudioPlayer(source);
   const status = useAudioPlayerStatus(player);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [playbackError, setPlaybackError] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -63,46 +64,81 @@ export function AudioPlayerControl({
     );
   }
 
-  const handlePlay = () => {
-    if (status.playing) {
+  const handlePlay = async () => {
+    if (!status.isLoaded || status.playing) {
       return;
     }
-    player.seekTo(0);
-    player.play();
+
+    setPlaybackError(null);
+    try {
+      if (status.currentTime > 0 || status.didJustFinish) {
+        await player.seekTo(0);
+      }
+      player.play();
+    } catch (err: unknown) {
+      console.error('Failed to play audio:', err);
+      setPlaybackError('Could not play audio. Please try again.');
+    }
   };
 
-  const handleReplay = () => {
-    player.pause();
-    player.seekTo(0);
-    player.play();
+  const handleReplay = async () => {
+    if (!status.isLoaded) {
+      return;
+    }
+
+    setPlaybackError(null);
+    try {
+      player.pause();
+      await player.seekTo(0);
+      player.play();
+    } catch (err: unknown) {
+      console.error('Failed to replay audio:', err);
+      setPlaybackError('Could not replay audio. Please try again.');
+    }
   };
 
   return (
-    <View style={styles.row}>
-      <Button
-        label={status.playing ? 'Playing...' : label}
-        variant="primary"
-        onPress={handlePlay}
-        disabled={status.playing}
-        style={styles.button}
-      />
-      <Button
-        label="Replay"
-        variant="secondary"
-        onPress={handleReplay}
-        style={styles.button}
-      />
+    <View style={styles.container}>
+      <View style={styles.row}>
+        <Button
+          label={status.playing ? 'Playing...' : label}
+          variant="primary"
+          onPress={handlePlay}
+          disabled={!status.isLoaded || status.playing}
+          style={styles.playButton}
+        />
+        <Button
+          label="Replay"
+          variant="secondary"
+          onPress={handleReplay}
+          disabled={!status.isLoaded}
+          style={styles.replayButton}
+        />
+      </View>
+      {playbackError ? (
+        <AppText variant="caption" color="darkBrown">
+          {playbackError}
+        </AppText>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    gap: spacing.xs,
+  },
   row: {
     flexDirection: 'row',
     gap: spacing.componentSpacing,
   },
-  button: {
+  playButton: {
+    flex: 1.7,
+    paddingHorizontal: spacing.md,
+  },
+  replayButton: {
     flex: 1,
+    paddingHorizontal: spacing.md,
   },
   unavailableBox: {
     backgroundColor: colors.warmBackground,
