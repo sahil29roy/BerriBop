@@ -1,3 +1,4 @@
+import { AdaptiveDashboardSummary } from './adaptive';
 import { LearningInterest } from './onboarding';
 
 export interface DashboardStats {
@@ -20,4 +21,5 @@ export interface DashboardData {
   profileName: string;
   stats: DashboardStats;
   continueLearning: ContinueLearningItem | null;
+  adaptiveSummary: AdaptiveDashboardSummary;
 }

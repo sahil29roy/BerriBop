@@ -11,6 +11,7 @@ import {
   getModuleProgressList,
   recordModuleProgress,
 } from '../../repositories/learningProgressRepository';
+import { processQualifyingActivity } from '../../services/gamificationService';
 import { ModuleProgressRecord } from '../../types/modules';
 
 export function SpeakingModuleView() {
@@ -45,6 +46,12 @@ export function SpeakingModuleView() {
         ...prev,
         [activityId]: saved,
       }));
+      const dateKey = new Date().toISOString().slice(0, 10);
+      await processQualifyingActivity({
+        eventKey: `speaking:${activityId}:${dateKey}`,
+        categoryId: 'speaking',
+        reason: 'Practised speaking aloud',
+      });
     } catch (err: unknown) {
       console.error('Failed to save speaking practice:', err);
     }
